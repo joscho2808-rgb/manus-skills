@@ -36,14 +36,17 @@ GRADE = {clip: "null" for clip in CLIPS}
 # (clip, speaker label, [source ranges in seconds], keep pauses?)
 # The interviewer's introduction plays uncut, start to question.
 EDIT = [
-    ("c1", "", [(0.80, 13.75)], True),
-    ("c2", "Bruder Diego", [(5.70, 9.10)], False),
-    ("c3", "Bruder Elvis", [(7.90, 8.45), (8.88, 10.50)], False),
-    ("c6", "Schwester Angel", [(5.30, 10.75)], False),
-    ("c1", "Bruder Davino", [(19.20, 29.85), (31.78, 36.20)], False),
-    ("c7", "Pastor Boulanger", [(5.80, 12.45), (12.95, 20.95), (24.55, 25.60)], False),
-    ("c5", "Pastor Koni", [(41.50, 49.55), (50.55, 53.75), (59.00, 65.75)], False),
-    ("c4", "Schwester Sitta", [(7.75, 8.80), (10.20, 12.40), (13.55, 18.50), (20.15, 21.60)], False),
+    # Tight on the interviewer so the first answerer is not visible yet.
+    ("c1", "", [(0.80, 13.75)], True, {"zooms": (2.1, 2.1), "cx": 0.745, "top": 0.12}),
+    ("c2", "Bruder Diego", [(5.70, 9.10)], False, {}),
+    ("c3", "Bruder Elvis", [(7.90, 8.45), (8.88, 10.50)], False, {}),
+    ("c1", "Bruder Davino", [(19.20, 29.85), (31.78, 36.20)], False, {}),
+    ("c7", "Pastor Boulanger", [(5.80, 12.45), (12.95, 20.95), (24.55, 25.60)], False, {}),
+    ("c5", "Pastor Koni", [(41.50, 49.55), (50.55, 53.75), (59.00, 65.75)], False, {}),
+    # Her head sits at the very top of the frame: shrink the picture and fill
+    # above with a blurred copy so the question bar stays clear of her head.
+    ("c4", "Schwester Sitta", [(7.75, 8.80), (10.20, 12.40), (13.55, 18.50), (20.15, 21.60)], False,
+     {"shrink": (0.84, 0.90)}),
 ]
 
 FIXES = {"un": "und", "Coni,": "Koni,"}
@@ -78,19 +81,35 @@ def split_on_pauses(words):
     return groups
 
 
-def render(src, grade, start, end, zoom, path):
-    # Crop a 9:16 window (zoomed) around the upper-middle of the frame,
-    # where the faces are, then scale to 1080x1920.
+def render(src, grade, start, end, zoom, path, cx=0.5, top=None, shrink=None):
+    if shrink:
+        # Zoom out beyond the source: picture scaled down, anchored to the
+        # bottom, blurred copy of the same frame filling the space around it.
+        w = int(1080 * shrink) // 2 * 2
+        h = int(1920 * shrink) // 2 * 2
+        vf = (
+            f"{grade},split[a][b];"
+            f"[a]scale=1080:1920,boxblur=40:2,eq=brightness=-0.08[bg];"
+            f"[b]scale={w}:{h}:flags=lanczos[fg];"
+            f"[bg][fg]overlay=(W-w)/2:H-h,fps={FPS},format=yuv420p"
+        )
+        return _encode(src, start, end, vf, path)
+    # Crop a 9:16 window (zoomed) around the faces, then scale to 1080x1920.
     cw = int(1728 / zoom) // 2 * 2
     ch = int(3072 / zoom) // 2 * 2
-    x = (1728 - cw) // 2
-    y = int((3072 - ch) * 0.28)
-    dur = end - start
+    x = min(max(0, int(1728 * cx - cw / 2)), 1728 - cw)
+    y = int(3072 * top) if top is not None else int((3072 - ch) * 0.28)
+    y = min(y, 3072 - ch)
     vf = (
         f"{grade},crop={cw}:{ch}:{x}:{y},scale=1080:1920:flags=lanczos,"
         f"fps={FPS},format=yuv420p"
     )
-    af = f"afade=t=in:d=0.02,afade=t=out:st={max(0, dur - 0.03):.3f}:d=0.03"
+    return _encode(src, start, end, vf, path)
+
+
+def _encode(src, start, end, vf, path):
+    dur = end - start
+    af =f"afade=t=in:d=0.02,afade=t=out:st={max(0, dur - 0.03):.3f}:d=0.03"
     subprocess.run(
         [
             "ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", src,
@@ -106,7 +125,7 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     pieces = []
     n = 0
-    for clip, speaker, ranges, keep_pauses in EDIT:
+    for clip, speaker, ranges, keep_pauses, framing in EDIT:
         src = os.path.join(FOOTAGE, CLIPS[clip] + ".MP4")
         shots = []
         for a, b in ranges:
@@ -117,8 +136,11 @@ def main():
                 frames = round((end - start) * FPS)
                 end = start + frames / FPS
                 name = f"s{n:02d}.mp4"
-                zoom = 1.22 if n % 2 == 0 else 1.42
-                render(src, GRADE[clip], start, end, zoom, os.path.join(OUT_DIR, name))
+                alt = len(shots) % 2
+                zoom = framing.get("zooms", (1.22, 1.42))[alt]
+                shrink = framing["shrink"][alt] if "shrink" in framing else None
+                render(src, GRADE[clip], start, end, zoom, os.path.join(OUT_DIR, name),
+                       cx=framing.get("cx", 0.5), top=framing.get("top"), shrink=shrink)
                 shots.append({
                     "file": f"interview/{name}",
                     "frames": frames,

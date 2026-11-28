@@ -12,7 +12,7 @@ import {
 } from "remotion";
 import { loadFont } from "@remotion/fonts";
 import { cinzel, goldTextStyle } from "../Jeschua/theme";
-import { TheaterEndCard } from "./EndCard";
+import { AnimatedFlyer9x16, FLYER_FRAMES } from "./AnimatedFlyer";
 
 for (const w of ["600", "800", "900"]) {
   loadFont({
@@ -28,7 +28,7 @@ export type Piece = { speaker: string; shots: Shot[] };
 export type Manifest = { fps: number; frames: number; pieces: Piece[] };
 
 export const QUESTION_FRAMES = 75;
-export const END_FRAMES = 180;
+export const END_FRAMES = FLYER_FRAMES;
 
 const QUESTION = "Was würdest du alles für deinen besten Freund tun?";
 const GOLD = "#F2C96B";
@@ -155,17 +155,18 @@ const NamePill: React.FC<{ name: string }> = ({ name }) => {
 };
 
 /** The question: big hook at the start, then docked as a bar at the top. */
-const QuestionBar: React.FC<{ dockAt: number }> = ({ dockAt }) => {
+const QuestionBar: React.FC<{ appearAt: number; dockAt: number }> = ({ appearAt, dockAt }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const appear = spring({ frame: frame - 2, fps, config: { damping: 15 } });
+  const appear = spring({ frame: frame - appearAt, fps, config: { damping: 15 } });
   const dock = interpolate(frame, [dockAt, dockAt + 22], [0, 1], { ...clamp, easing: ease });
 
-  const top = interpolate(dock, [0, 1], [640, 165]);
-  const size = interpolate(dock, [0, 1], [76, 40]);
+  const top = interpolate(dock, [0, 1], [930, 165]);
+  const size = interpolate(dock, [0, 1], [60, 40]);
   const pad = interpolate(dock, [0, 1], [40, 22]);
   const bg = interpolate(dock, [0, 1], [0.55, 0.72]);
 
+  if (frame < appearAt) return null;
   return (
     <div
       style={{
@@ -275,6 +276,10 @@ export const InterviewTikTok: React.FC<{ manifest: Manifest }> = ({ manifest }) 
   let cursor = 0;
   const items: React.ReactNode[] = [];
   let dockAt = 0;
+  // Show the question only when the interviewer actually asks it.
+  const intro = manifest.pieces[0]?.shots[0];
+  const ask = intro?.words.find((w, i) => /^was$/i.test(w.w) && i > 3);
+  const appearAt = ask ? Math.max(0, Math.round(ask.s * 30) - 4) : 0;
 
   manifest.pieces.forEach((piece, pi) => {
     const pieceStart = cursor;
@@ -301,13 +306,13 @@ export const InterviewTikTok: React.FC<{ manifest: Manifest }> = ({ manifest }) 
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       {items}
       <Sequence from={0} durationInFrames={interviewEnd}>
-        <QuestionBar dockAt={dockAt} />
+        <QuestionBar appearAt={appearAt} dockAt={dockAt} />
       </Sequence>
       <Sequence from={interviewEnd} durationInFrames={QUESTION_FRAMES}>
         <YouCard />
       </Sequence>
       <Sequence from={interviewEnd + QUESTION_FRAMES - 10} durationInFrames={END_FRAMES + 10}>
-        <TheaterEndCard />
+        <AnimatedFlyer9x16 />
       </Sequence>
     </AbsoluteFill>
   );
