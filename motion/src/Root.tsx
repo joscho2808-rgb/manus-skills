@@ -3,6 +3,7 @@ import { HelloWorld } from "./HelloWorld";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 import { TheaterEndCard } from "./Theater/EndCard";
+import { TheaterTeaser, TEASER_SECONDS } from "./Theater/Teaser";
 import { AnimatedFlyer16x9, AnimatedFlyer9x16, FLYER_FRAMES } from "./Theater/AnimatedFlyer";
 import { END_FRAMES, InterviewTikTok, Manifest, QUESTION_FRAMES } from "./Theater/Interview";
 import { staticFile } from "remotion";
@@ -14,6 +15,8 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Folder name="Theater">
+        <Composition id="Theater-Teaser-9x16" component={TheaterTeaser} durationInFrames={TEASER_SECONDS * 30} fps={30} width={1080} height={1920} />
+        <Composition id="Theater-Teaser-16x9" component={TheaterTeaser} durationInFrames={TEASER_SECONDS * 30} fps={30} width={1920} height={1080} />
         <Composition id="Theater-Flyer-16x9" component={AnimatedFlyer16x9} durationInFrames={FLYER_FRAMES} fps={30} width={1920} height={1080} />
         <Composition id="Theater-Flyer-9x16" component={AnimatedFlyer9x16} durationInFrames={FLYER_FRAMES} fps={30} width={1080} height={1920} />
         <Composition
