@@ -2,12 +2,19 @@ import { Composition, Folder } from "remotion";
 import { HelloWorld } from "./HelloWorld";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
+import { JeschuaFilm, JeschuaLogoIntro, JESCHUA_DURATION } from "./Jeschua/Film";
 
 // Each <Composition> is an entry in the sidebar!
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Folder name="Jeschua">
+        <Composition id="Jeschua-16x9" component={JeschuaFilm} durationInFrames={JESCHUA_DURATION} fps={30} width={1920} height={1080} />
+        <Composition id="Jeschua-9x16" component={JeschuaFilm} durationInFrames={JESCHUA_DURATION} fps={30} width={1080} height={1920} />
+        <Composition id="Jeschua-Intro-16x9" component={JeschuaLogoIntro} durationInFrames={240} fps={30} width={1920} height={1080} />
+        <Composition id="Jeschua-Intro-9x16" component={JeschuaLogoIntro} durationInFrames={240} fps={30} width={1080} height={1920} />
+      </Folder>
       <Folder name="Elements">
         <Composition
           id="Logo"
