@@ -4,6 +4,7 @@ import {
   Audio,
   Easing,
   Img,
+  OffthreadVideo,
   Sequence,
   interpolate,
   random,
@@ -94,6 +95,80 @@ const Background: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
+/* Live-action footage from the beta edit                              */
+/* ------------------------------------------------------------------ */
+
+type Clip = {
+  from: number; // timeline seconds
+  to: number;
+  src: number; // seconds into beta.mp4
+  rate: number;
+  fx: number; // horizontal focus (0..1) for the portrait crop
+  fx2?: number; // optional focus at the end of the clip (slow pan)
+  grade?: string;
+};
+
+export const CLIPS: Clip[] = [
+  { from: 4.8, to: 9.9, src: 7.8, rate: 0.9, fx: 0.42, fx2: 0.5 },
+  { from: 9.9, to: 13.2, src: 19.0, rate: 0.9, fx: 0.32, fx2: 0.7 },
+  { from: 13.2, to: 16.4, src: 27.0, rate: 0.9, fx: 0.48 },
+  { from: 16.4, to: 21.2, src: 31.2, rate: 0.6, fx: 0.5, fx2: 0.4, grade: "saturate(0.55) brightness(0.85)" },
+  { from: 21.2, to: 27.3, src: 34.2, rate: 1.0, fx: 0.47, fx2: 0.6 },
+  { from: 27.3, to: 35.2, src: 41.0, rate: 0.95, fx: 0.6 },
+  { from: 50.9, to: 55.68, src: 48.6, rate: 0.79, fx: 0.6, fx2: 0.62 },
+  { from: 55.68, to: 60.4, src: 52.4, rate: 1.0, fx: 0.6 },
+  { from: 60.4, to: 64.6, src: 58.0, rate: 1.0, fx: 0.45, fx2: 0.35 },
+];
+
+export const footageAt = (t: number) => CLIPS.some((c) => t >= c.from && t < c.to);
+
+const Footage: React.FC = () => {
+  const { fps, width, height } = useVideoConfig();
+  const portrait = height > width;
+  return (
+    <>
+      {CLIPS.map((c, i) => {
+        const from = Math.round(c.from * fps);
+        const dur = Math.round((c.to - c.from) * fps);
+        return (
+          <Sequence key={i} from={from} durationInFrames={dur}>
+            <FootageShot clip={c} dur={dur} portrait={portrait} first={i === 0 || CLIPS[i - 1].to !== c.from} last={i === CLIPS.length - 1 || CLIPS[i + 1].from !== c.to} />
+          </Sequence>
+        );
+      })}
+    </>
+  );
+};
+
+const FootageShot: React.FC<{ clip: Clip; dur: number; portrait: boolean; first: boolean; last: boolean }> = ({ clip, dur, portrait, first, last }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const fin = first ? interpolate(frame, [0, 12], [0, 1], clamp) : 1;
+  const fout = last ? interpolate(frame, [dur - 14, dur], [1, 0], clamp) : 1;
+  const push = interpolate(frame, [0, dur], [1.0, 1.06]);
+  // 16:9 source: cover the frame; in portrait keep the focus point centred
+  const scale = Math.max(width / 1920, height / 1080) * push;
+  const w = 1920 * scale;
+  const h = 1080 * scale;
+  const fx = interpolate(frame, [0, dur], [clip.fx, clip.fx2 ?? clip.fx], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  let x = portrait ? width / 2 - fx * w : (width - w) / 2;
+  x = Math.min(0, Math.max(width - w, x));
+  const y = (height - h) / 2;
+  return (
+    <AbsoluteFill style={{ opacity: fin * fout }}>
+      <OffthreadVideo
+        src={staticFile("teaser/beta.mp4")}
+        startFrom={Math.round(clip.src * fps)}
+        playbackRate={clip.rate}
+        muted
+        style={{ position: "absolute", left: x, top: y, width: w, height: h, filter: clip.grade }}
+      />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.7) 100%)" }} />
+    </AbsoluteFill>
+  );
+};
+
+/* ------------------------------------------------------------------ */
 /* Atmosphere                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -161,7 +236,7 @@ const Flash: React.FC = () => {
 /* ------------------------------------------------------------------ */
 
 const EMPHASIS = new Set([
-  "gerichtssaal", "geschichte", "marcelino", "träume", "hoffnungslosigkeit",
+  "gerichtssaal", "geschichte", "marcelino", "marcellino", "träume", "hoffnungslosigkeit",
   "ausweg", "zerstören", "schuld", "wahrheit", "gericht", "urteil",
   "entscheidung", "augenblick", "du",
 ]);
@@ -198,8 +273,10 @@ const CardView: React.FC<{ card: Card }> = ({ card }) => {
   const portrait = height > width;
   const t = frame / fps;
   const out = interpolate(t, [card.end - 0.25, card.end], [1, 0], clamp);
-  const base = portrait ? 84 : 76;
-  const big = portrait ? 132 : 118;
+  const small = footageAt(card.start + 0.05);
+  const base = (portrait ? 84 : 76) * (small ? 0.82 : 1);
+  const big = (portrait ? 132 : 118) * (small ? 0.82 : 1);
+  const overFootage = footageAt(card.start + 0.05);
   const shake = card.words.some((w) => norm(w.w) === "zerstören")
     ? Math.max(0, 1 - Math.abs(t - 55.7) * 3) * 10
     : 0;
@@ -208,8 +285,10 @@ const CardView: React.FC<{ card: Card }> = ({ card }) => {
     <AbsoluteFill
       style={{
         alignItems: "center",
-        justifyContent: "center",
-        padding: portrait ? "0 90px 0 70px" : "0 220px",
+        justifyContent: overFootage ? "flex-end" : "center",
+        padding: portrait
+          ? `0 90px ${overFootage ? 470 : 0}px 70px`
+          : `0 220px ${overFootage ? 110 : 0}px`,
         opacity: out,
         transform: `translate(${Math.sin(frame * 2.1) * shake}px, ${Math.cos(frame * 1.7) * shake}px)`,
       }}
@@ -360,6 +439,7 @@ export const TheaterTeaser: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <Background />
+      <Footage />
       <Dust />
       <AbsoluteFill
         style={{
@@ -373,7 +453,7 @@ export const TheaterTeaser: React.FC = () => {
         <FlyerEnding />
         <FlyerSounds />
       </Sequence>
-      <Audio src={staticFile("teaser/vo.mp3")} />
+      <Audio src={staticFile("teaser/vo_fixed.mp3")} />
     </AbsoluteFill>
   );
 };
