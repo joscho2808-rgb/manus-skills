@@ -29,16 +29,21 @@ CLIPS = {
     "c7": "DJI_20261128205921_0932_D",
 }
 
-# (clip, speaker label, [source ranges in seconds])
+# Colours stay exactly as shot: the client preferred the original look over
+# both an automatic LUT correction and a gentle manual one.
+GRADE = {clip: "null" for clip in CLIPS}
+
+# (clip, speaker label, [source ranges in seconds], keep pauses?)
+# The interviewer's introduction plays uncut, start to question.
 EDIT = [
-    ("c1", "", [(0.80, 2.95), (10.15, 13.75)]),
-    ("c2", "Bruder Diego", [(5.70, 9.10)]),
-    ("c3", "Bruder Elvis", [(7.90, 8.45), (8.88, 10.50)]),
-    ("c6", "Schwester Angel", [(5.30, 10.75)]),
-    ("c1", "Bruder Davino", [(19.20, 29.85), (31.78, 36.20)]),
-    ("c7", "Pastor Boulanger", [(5.80, 12.45), (12.95, 20.95), (24.55, 25.60)]),
-    ("c5", "Pastor Koni", [(41.50, 49.55), (50.55, 53.75), (59.00, 65.75)]),
-    ("c4", "Schwester Sitta", [(7.75, 8.80), (10.20, 12.40), (13.55, 18.50), (20.15, 21.60)]),
+    ("c1", "", [(0.80, 13.75)], True),
+    ("c2", "Bruder Diego", [(5.70, 9.10)], False),
+    ("c3", "Bruder Elvis", [(7.90, 8.45), (8.88, 10.50)], False),
+    ("c6", "Schwester Angel", [(5.30, 10.75)], False),
+    ("c1", "Bruder Davino", [(19.20, 29.85), (31.78, 36.20)], False),
+    ("c7", "Pastor Boulanger", [(5.80, 12.45), (12.95, 20.95), (24.55, 25.60)], False),
+    ("c5", "Pastor Koni", [(41.50, 49.55), (50.55, 53.75), (59.00, 65.75)], False),
+    ("c4", "Schwester Sitta", [(7.75, 8.80), (10.20, 12.40), (13.55, 18.50), (20.15, 21.60)], False),
 ]
 
 FIXES = {"un": "und", "Coni,": "Koni,"}
@@ -73,7 +78,7 @@ def split_on_pauses(words):
     return groups
 
 
-def render(src, lut, start, end, zoom, path):
+def render(src, grade, start, end, zoom, path):
     # Crop a 9:16 window (zoomed) around the upper-middle of the frame,
     # where the faces are, then scale to 1080x1920.
     cw = int(1728 / zoom) // 2 * 2
@@ -82,7 +87,7 @@ def render(src, lut, start, end, zoom, path):
     y = int((3072 - ch) * 0.28)
     dur = end - start
     vf = (
-        f"lut3d={lut},crop={cw}:{ch}:{x}:{y},scale=1080:1920:flags=lanczos,"
+        f"{grade},crop={cw}:{ch}:{x}:{y},scale=1080:1920:flags=lanczos,"
         f"fps={FPS},format=yuv420p"
     )
     af = f"afade=t=in:d=0.02,afade=t=out:st={max(0, dur - 0.03):.3f}:d=0.03"
@@ -101,19 +106,19 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     pieces = []
     n = 0
-    for clip, speaker, ranges in EDIT:
+    for clip, speaker, ranges, keep_pauses in EDIT:
         src = os.path.join(FOOTAGE, CLIPS[clip] + ".MP4")
-        lut = os.path.join(FOOTAGE, "luts", CLIPS[clip] + ".cube")
         shots = []
         for a, b in ranges:
-            for g in split_on_pauses(words_in(clip, a, b)):
+            words = words_in(clip, a, b)
+            for g in ([words] if keep_pauses else split_on_pauses(words)):
                 start = max(0.0, g[0]["s"] - PAD_IN)
                 end = g[-1]["e"] + PAD_OUT
                 frames = round((end - start) * FPS)
                 end = start + frames / FPS
                 name = f"s{n:02d}.mp4"
                 zoom = 1.22 if n % 2 == 0 else 1.42
-                render(src, lut, start, end, zoom, os.path.join(OUT_DIR, name))
+                render(src, GRADE[clip], start, end, zoom, os.path.join(OUT_DIR, name))
                 shots.append({
                     "file": f"interview/{name}",
                     "frames": frames,
