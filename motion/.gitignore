@@ -8,3 +8,4 @@ out
 
 # temporary copy used while installing whisper
 /setup-whisper.mjs
+/public/interview/

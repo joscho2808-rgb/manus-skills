@@ -3,6 +3,8 @@ import { HelloWorld } from "./HelloWorld";
 import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 import { TheaterEndCard } from "./Theater/EndCard";
+import { END_FRAMES, InterviewTikTok, Manifest, QUESTION_FRAMES } from "./Theater/Interview";
+import { staticFile } from "remotion";
 import { JeschuaFilm, JeschuaLogoIntro, JESCHUA_DURATION } from "./Jeschua/Film";
 
 // Each <Composition> is an entry in the sidebar!
@@ -11,6 +13,22 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Folder name="Theater">
+        <Composition
+          id="Theater-Interview-TikTok"
+          component={InterviewTikTok}
+          fps={30}
+          width={1080}
+          height={1920}
+          durationInFrames={300}
+          defaultProps={{ manifest: { fps: 30, frames: 0, pieces: [] } as Manifest }}
+          calculateMetadata={async () => {
+            const manifest: Manifest = await (await fetch(staticFile("interview/manifest.json"))).json();
+            return {
+              durationInFrames: manifest.frames + QUESTION_FRAMES + END_FRAMES,
+              props: { manifest },
+            };
+          }}
+        />
         <Composition id="Theater-EndCard-9x16" component={TheaterEndCard} durationInFrames={210} fps={30} width={1080} height={1920} />
         <Composition id="Theater-EndCard-16x9" component={TheaterEndCard} durationInFrames={210} fps={30} width={1920} height={1080} />
       </Folder>
