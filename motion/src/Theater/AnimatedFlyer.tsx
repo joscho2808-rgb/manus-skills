@@ -1,6 +1,8 @@
 import React from "react";
 import {
   AbsoluteFill,
+  Audio,
+  Sequence,
   Easing,
   Img,
   interpolate,
@@ -285,8 +287,43 @@ export const FlyerCanvas: React.FC = () => {
   );
 };
 
+/** Sound design for the flyer reveal (CC0 effects, see public/sfx/LICENSE.md). */
+export const FlyerSounds: React.FC = () => (
+  <>
+    <Sequence from={20}>
+      <Audio src={staticFile("sfx/air-whoosh.wav")} volume={0.35} />
+    </Sequence>
+    <Sequence from={64}>
+      <Audio src={staticFile("sfx/distant-bass-boom.wav")} volume={0.55} />
+    </Sequence>
+    <Sequence from={110}>
+      <Audio src={staticFile("sfx/crystal-shimmer.wav")} volume={0.3} />
+    </Sequence>
+  </>
+);
+
+/** Soft piano under the ending, faded in and out. */
+export const EndingMusic: React.FC<{ frames: number }> = ({ frames }) => (
+  <Audio
+    src={staticFile("sfx/emotional-piano.mp3")}
+    volume={(f) =>
+      0.32 *
+      interpolate(f, [0, 20, frames - 45, frames], [0, 1, 1, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    }
+  />
+);
+
 /** 16:9 composition: the flyer full frame. */
-export const AnimatedFlyer16x9: React.FC = () => <FlyerCanvas />;
+export const AnimatedFlyer16x9: React.FC = () => (
+  <AbsoluteFill>
+    <FlyerCanvas />
+    <FlyerSounds />
+    <EndingMusic frames={FLYER_FRAMES} />
+  </AbsoluteFill>
+);
 
 /** 9:16 layout: the 16:9 flyer in the middle, extended background, big date. */
 export const AnimatedFlyer9x16: React.FC = () => {

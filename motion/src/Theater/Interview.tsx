@@ -2,6 +2,7 @@ import React from "react";
 import {
   AbsoluteFill,
   Easing,
+  Audio,
   OffthreadVideo,
   Sequence,
   interpolate,
@@ -12,7 +13,7 @@ import {
 } from "remotion";
 import { loadFont } from "@remotion/fonts";
 import { cinzel, goldTextStyle } from "../Jeschua/theme";
-import { AnimatedFlyer9x16, FLYER_FRAMES } from "./AnimatedFlyer";
+import { AnimatedFlyer9x16, EndingMusic, FLYER_FRAMES, FlyerSounds } from "./AnimatedFlyer";
 
 for (const w of ["600", "800", "900"]) {
   loadFont({
@@ -313,6 +314,17 @@ export const InterviewTikTok: React.FC<{ manifest: Manifest }> = ({ manifest }) 
       </Sequence>
       <Sequence from={interviewEnd + QUESTION_FRAMES - 10} durationInFrames={END_FRAMES + 10}>
         <AnimatedFlyer9x16 />
+        <FlyerSounds />
+      </Sequence>
+      {/* sound: swoosh when the question docks, music for the ending */}
+      <Sequence from={dockAt}>
+        <Audio src={staticFile("sfx/air-whoosh.wav")} volume={0.3} />
+      </Sequence>
+      <Sequence from={interviewEnd}>
+        <Audio src={staticFile("sfx/whoosh.wav")} volume={0.45} />
+      </Sequence>
+      <Sequence from={interviewEnd} durationInFrames={QUESTION_FRAMES + END_FRAMES}>
+        <EndingMusic frames={QUESTION_FRAMES + END_FRAMES} />
       </Sequence>
     </AbsoluteFill>
   );
