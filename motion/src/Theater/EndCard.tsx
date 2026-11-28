@@ -19,10 +19,10 @@ export const PLAY = {
   titleTop: "FÜR DAS LEBEN MEINES",
   titleMain: ["BESTEN", "FREUNDES"],
   date: "05.12.26",
-  time: "", // e.g. "18:00 Uhr" once known
+  time: "18:00 Uhr",
   street: "Hanauer Straße 54",
   city: "80992 München",
-  church: ["FREIE GEMEINDE", "JESCHUA"],
+  church: ["FREIE CHRISTEN GEMEINDE", "JESCHUA"],
 };
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
