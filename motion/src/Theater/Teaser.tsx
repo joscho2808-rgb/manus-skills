@@ -14,6 +14,7 @@ import {
 } from "remotion";
 import { cinzel } from "../Jeschua/theme";
 import { FlyerCanvas, FlyerSounds } from "./AnimatedFlyer";
+import { CountdownClip, CountdownClock } from "./Countdown";
 import { TWord, VO_LINES } from "./teaserData";
 
 export const TEASER_FPS = 30;
@@ -283,9 +284,15 @@ const FlyerEnding: React.FC = () => {
   const t = (at: number) => interpolate(frame, [at, at + 24], [0, 1], { ...clamp, easing: ease });
 
   if (!portrait) {
+    const toClock = interpolate(frame, [255, 275], [0, 1], clamp);
     return (
       <AbsoluteFill style={{ opacity: inP }}>
         <FlyerCanvas />
+        <Sequence from={255}>
+          <AbsoluteFill style={{ opacity: toClock }}>
+            <CountdownClip />
+          </AbsoluteFill>
+        </Sequence>
       </AbsoluteFill>
     );
   }
@@ -318,24 +325,29 @@ const FlyerEnding: React.FC = () => {
       >
         Die Antwort gibt es
       </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 1310,
-          left: 60,
-          right: 120,
-          textAlign: "center",
-          color: "#F6F1E8",
-          fontFamily: "Tinos",
-          fontWeight: 700,
-          opacity: t(170),
-          transform: `translateY(${(1 - t(170)) * 30}px)`,
-          textShadow: "0 3px 12px rgba(0,0,0,0.8)",
-        }}
-      >
-        <div style={{ fontSize: 64 }}>05.12.26 · 18:00 Uhr</div>
-        <div style={{ fontSize: 44, marginTop: 10, opacity: 0.92 }}>Hanauer Straße 54 · 80992 München</div>
-      </div>
+      <Sequence from={150}>
+        <div
+          style={{
+            position: "absolute",
+            top: 1290,
+            left: 0,
+            right: 0,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 26,
+            opacity: t(150 - 150),
+          }}
+        >
+          <div style={{ fontFamily: cinzel, fontWeight: 600, fontSize: 48, letterSpacing: "0.2em", color: "#E8B95A" }}>
+            NOCH
+          </div>
+          <CountdownClock size={104} />
+          <div style={{ fontFamily: "Tinos", fontWeight: 700, fontSize: 40, color: "#F6F1E8", textShadow: "0 3px 12px rgba(0,0,0,0.8)" }}>
+            05.12.26 · 18:00 Uhr · Hanauer Straße 54
+          </div>
+        </div>
+      </Sequence>
     </AbsoluteFill>
   );
 };
