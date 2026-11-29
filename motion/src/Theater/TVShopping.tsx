@@ -30,7 +30,7 @@ const MUSIC_VOLUME = 0.45;
 // Moments a caller "rings in": just after the host says "Anrufer", before
 // "Mit wem spreche ich hier?" (seconds on the joined clips timeline).
 export const RING_TIMES = [3.7, 19.0, 36.85, 53.95];
-export const RING_FILE: string | null = null; // set once the ring sound is supplied
+export const RING_FILE: string | null = "tv/ring-once.wav"; // first ring only, client-supplied
 
 export const TV_DURATION = (fps: number) =>
   Math.round(CLIPS_SECONDS * fps) + BLACK_FRAMES + Math.round((COUNTDOWN_FRAMES / 30) * fps);
@@ -99,7 +99,7 @@ export const TVShopping: React.FC = () => {
       {RING_FILE
         ? RING_TIMES.map((t) => (
             <Sequence key={t} from={Math.round(t * fps)}>
-              <Audio src={staticFile(RING_FILE)} volume={0.8} />
+              <Audio src={staticFile(RING_FILE)} volume={0.55} />
             </Sequence>
           ))
         : null}
