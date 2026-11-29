@@ -19,7 +19,7 @@ import { CountdownClip, COUNTDOWN_FRAMES } from "./Countdown";
  */
 
 export const TV_FPS = 25;
-export const CLIPS_SECONDS = 97.86; // joined clips incl. 0.4 s crossfades
+export const CLIPS_SECONDS = 89.61; // joined clips incl. 0.4 s crossfades
 export const OVERLAY_FRAMES = 994; // overlay loops seamlessly after 994 frames
 const ZAP_FRAMES = 14; // CRT collapse at the end of clip 5
 const BLACK_FRAMES = 8;
