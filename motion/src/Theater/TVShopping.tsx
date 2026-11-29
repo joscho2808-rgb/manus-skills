@@ -36,10 +36,11 @@ export const TV_DURATION = (fps: number) =>
   Math.round(CLIPS_SECONDS * fps) + BLACK_FRAMES + Math.round((COUNTDOWN_FRAMES / 30) * fps);
 
 /** Whole TV picture (clips + overlay) with the CRT switch-off applied. */
-const TVPicture: React.FC<{ clipsFrames: number; startFrom?: number; overlay?: boolean }> = ({
+const TVPicture: React.FC<{ clipsFrames: number; startFrom?: number; overlay?: boolean; src?: string }> = ({
   clipsFrames,
   startFrom = 0,
   overlay = true,
+  src = "tv/clips.mp4",
 }) => {
   const frame = useCurrentFrame();
   const zapStart = clipsFrames - ZAP_FRAMES;
@@ -57,7 +58,7 @@ const TVPicture: React.FC<{ clipsFrames: number; startFrom?: number; overlay?: b
           filter: z > 0 ? `brightness(${bright})` : undefined,
         }}
       >
-        <OffthreadVideo src={staticFile("tv/clips.mp4")} startFrom={startFrom} />
+        <OffthreadVideo src={staticFile(src)} startFrom={startFrom} />
         {overlay ? (
           <Loop durationInFrames={OVERLAY_FRAMES}>
             <OffthreadVideo src={staticFile("tv/overlay.webm")} transparent muted />
@@ -125,14 +126,20 @@ export const TVShopping: React.FC = () => {
 
 export const OUTRO_LEAD_SECONDS = 1.5;
 
-export const TVOutro: React.FC<{ overlay: boolean; postTime: string }> = ({ overlay, postTime }) => {
+// original: true uses the untouched clip 5 (no grade), see public/tv/clip5_tail_raw.mp4
+export const TVOutro: React.FC<{ overlay: boolean; postTime: string; original?: boolean }> = ({ overlay, postTime, original = false }) => {
   const { fps } = useVideoConfig();
   const lead = Math.round(OUTRO_LEAD_SECONDS * fps);
   const clipsFrames = Math.round(CLIPS_SECONDS * fps);
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <Sequence durationInFrames={lead}>
-        <TVPicture clipsFrames={lead} startFrom={clipsFrames - lead} overlay={overlay} />
+        <TVPicture
+          clipsFrames={lead}
+          startFrom={original ? Math.round(0.1 * fps) : clipsFrames - lead}
+          overlay={overlay}
+          src={original ? "tv/clip5_tail_raw.mp4" : "tv/clips.mp4"}
+        />
       </Sequence>
       <Sequence from={lead - ZAP_FRAMES + 1}>
         <Audio src={staticFile("sfx/tv-zap.wav")} volume={0.9} />
