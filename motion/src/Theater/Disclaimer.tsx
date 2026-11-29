@@ -17,9 +17,7 @@ export const DISCLAIMER_CARDS: { title: string; lines: string[]; note?: string }
       "distanziert sich von Wahrsagerei,",
       "Kartenlegen und Horoskopen.",
       "Alle Personen spielen nur eine Rolle.",
-      "Die Telefonnummern sind ausgedacht.",
     ],
-    note: "„Es soll niemand unter dir gefunden werden, der Wahrsagerei treibt.“ – 5. Mose 18,10",
   },
 ];
 
