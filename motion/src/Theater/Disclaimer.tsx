@@ -9,17 +9,7 @@ import { cinzel } from "../Jeschua/theme";
 
 export const DISCLAIMER_CARDS: { title: string; lines: string[]; note?: string }[] = [
   {
-    title: "HINWEIS",
-    lines: [
-      "Das folgende Video ist Satire.",
-      "Wir übertreiben bewusst,",
-      "um zum Nachdenken anzuregen.",
-      "Es richtet sich nicht gegen Menschen,",
-      "sondern gegen Wahrsagerei.",
-    ],
-  },
-  {
-    title: "WICHTIG",
+    title: "ACHTUNG HINWEIS",
     lines: [
       "Die Freie Christen Gemeinde Jeschua",
       "distanziert sich von Wahrsagerei,",
@@ -31,7 +21,7 @@ export const DISCLAIMER_CARDS: { title: string; lines: string[]; note?: string }
   },
 ];
 
-export const CARD_SECONDS = 5.5;
+export const CARD_SECONDS = 4.5;
 
 const Card: React.FC<{ title: string; lines: string[]; note?: string; frames: number }> = ({
   title,
@@ -54,9 +44,9 @@ const Card: React.FC<{ title: string; lines: string[]; note?: string; frames: nu
         style={{
           fontFamily: cinzel,
           fontWeight: 600,
-          fontSize: (portrait ? 72 : 56) * u,
-          letterSpacing: "0.35em",
-          marginRight: "-0.35em",
+          fontSize: (portrait ? 60 : 56) * u,
+          letterSpacing: "0.2em",
+          marginRight: "-0.2em",
           color: "#FFFFFF",
         }}
       >
