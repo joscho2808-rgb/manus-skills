@@ -4,7 +4,6 @@ import {
   Audio,
   Easing,
   Img,
-  Sequence,
   interpolate,
   spring,
   staticFile,
@@ -111,7 +110,7 @@ export const CountdownClock: React.FC<{
   volume?: number;
 }> = ({ postTime = DEFAULT_POST_TIME, size = 110, sound = true, volume = 1 }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { fps } = useVideoConfig();
   const start = Date.parse(postTime);
   const now = start + (frame / fps) * 1000;
   const r = split(SHOW_TIME - now);
@@ -130,16 +129,12 @@ export const CountdownClock: React.FC<{
   // only the seconds really tick every second; others keep their last change
   const pulse = interpolate(frame % fps, [0, 6], [1.04, 1], clamp);
 
-  const ticks = [];
-  if (sound) {
-    for (let f = 0; f < durationInFrames; f += fps) {
-      ticks.push(
-        <Sequence key={f} from={f} durationInFrames={fps}>
-          <Audio src={staticFile(`sfx/${(f / fps) % 2 === 0 ? "tick" : "tock"}.wav`)} volume={volume} />
-        </Sequence>,
-      );
-    }
-  }
+  // Client-supplied clock recording: one tick per second, first tick at
+  // 0.132 s. Play the 8 s from that tick in a loop so every tick lands on a
+  // second change of the clock.
+  const ticks = sound ? (
+    <Audio src={staticFile("sfx/clock-ticking.mp3")} startFrom={4} endAt={244} loop volume={volume} />
+  ) : null;
 
   return (
     <>
