@@ -67,7 +67,7 @@ const Card: React.FC<{ title: string; lines: string[]; note?: string; frames: nu
         style={{
           fontFamily: "Tinos",
           fontWeight: 700,
-          fontSize: (portrait ? 62 : 48) * u,
+          fontSize: (portrait ? 54 : 48) * u,
           lineHeight: 1.45,
           color: "#F2F2F2",
           textAlign: "center",
