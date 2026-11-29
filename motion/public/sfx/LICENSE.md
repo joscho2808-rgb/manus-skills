@@ -7,3 +7,4 @@
 | tick.wav, tock.wav | Cut from "Clock ticking.ogg" by natalie (PDSounds #216), https://commons.wikimedia.org/wiki/File:Clock_ticking.ogg | Public domain (PD-pdsounds.org) |
 | hit.wav | Copy of distant-bass-boom.wav (soundza/soundkit) | as above |
 | clock-ticking.mp3 | "Slow Clock Ticking - Sound Effect" by SowaSFX, supplied by the client | Provided by the client |
+| tv-zap.wav | digital-glitch-hit.wav from soundza/soundkit | as above |

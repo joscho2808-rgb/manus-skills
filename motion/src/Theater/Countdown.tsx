@@ -133,7 +133,7 @@ export const CountdownClock: React.FC<{
   // 0.132 s. Play the 8 s from that tick in a loop so every tick lands on a
   // second change of the clock.
   const ticks = sound ? (
-    <Audio src={staticFile("sfx/clock-ticking.mp3")} startFrom={4} endAt={244} loop volume={volume} />
+    <Audio src={staticFile("sfx/clock-ticking.mp3")} startFrom={Math.round(0.132 * fps)} endAt={Math.round(0.132 * fps) + 8 * fps} loop volume={volume} />
   ) : null;
 
   return (
