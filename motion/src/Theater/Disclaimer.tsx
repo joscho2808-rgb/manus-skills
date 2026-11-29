@@ -11,6 +11,7 @@ export const DISCLAIMER_CARDS: { title: string; lines: string[]; note?: string }
   {
     title: "ACHTUNG HINWEIS",
     lines: [
+      "Dieses Video dient nur zur Unterhaltung.",
       "Die Freie Christen Gemeinde Jeschua",
       "distanziert sich von Wahrsagerei,",
       "Kartenlegen und Horoskopen.",
