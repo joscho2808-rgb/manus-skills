@@ -36,7 +36,11 @@ export const TV_DURATION = (fps: number) =>
   Math.round(CLIPS_SECONDS * fps) + BLACK_FRAMES + Math.round((COUNTDOWN_FRAMES / 30) * fps);
 
 /** Whole TV picture (clips + overlay) with the CRT switch-off applied. */
-const TVPicture: React.FC<{ clipsFrames: number }> = ({ clipsFrames }) => {
+const TVPicture: React.FC<{ clipsFrames: number; startFrom?: number; overlay?: boolean }> = ({
+  clipsFrames,
+  startFrom = 0,
+  overlay = true,
+}) => {
   const frame = useCurrentFrame();
   const zapStart = clipsFrames - ZAP_FRAMES;
   const z = frame - zapStart;
@@ -53,10 +57,12 @@ const TVPicture: React.FC<{ clipsFrames: number }> = ({ clipsFrames }) => {
           filter: z > 0 ? `brightness(${bright})` : undefined,
         }}
       >
-        <OffthreadVideo src={staticFile("tv/clips.mp4")} />
-        <Loop durationInFrames={OVERLAY_FRAMES}>
-          <OffthreadVideo src={staticFile("tv/overlay.webm")} transparent muted />
-        </Loop>
+        <OffthreadVideo src={staticFile("tv/clips.mp4")} startFrom={startFrom} />
+        {overlay ? (
+          <Loop durationInFrames={OVERLAY_FRAMES}>
+            <OffthreadVideo src={staticFile("tv/overlay.webm")} transparent muted />
+          </Loop>
+        ) : null}
       </AbsoluteFill>
       {z >= 5 && z <= 13 ? (
         <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
@@ -112,3 +118,31 @@ export const TVShopping: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/* ------------------------------------------------------------------ */
+/* Stand-alone outro: last moments of clip 5, CRT zap, countdown        */
+/* ------------------------------------------------------------------ */
+
+export const OUTRO_LEAD_SECONDS = 1.5;
+
+export const TVOutro: React.FC<{ overlay: boolean; postTime: string }> = ({ overlay, postTime }) => {
+  const { fps } = useVideoConfig();
+  const lead = Math.round(OUTRO_LEAD_SECONDS * fps);
+  const clipsFrames = Math.round(CLIPS_SECONDS * fps);
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#000" }}>
+      <Sequence durationInFrames={lead}>
+        <TVPicture clipsFrames={lead} startFrom={clipsFrames - lead} overlay={overlay} />
+      </Sequence>
+      <Sequence from={lead - ZAP_FRAMES + 1}>
+        <Audio src={staticFile("sfx/tv-zap.wav")} volume={0.9} />
+      </Sequence>
+      <Sequence from={lead + BLACK_FRAMES}>
+        <CountdownClip postTime={postTime} />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};
+
+export const OUTRO_DURATION = (fps: number) =>
+  Math.round(OUTRO_LEAD_SECONDS * fps) + BLACK_FRAMES + Math.round((COUNTDOWN_FRAMES / 30) * fps);
