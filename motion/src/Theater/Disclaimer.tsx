@@ -12,10 +12,10 @@ export const DISCLAIMER_CARDS: { title: string; lines: string[]; note?: string }
     title: "HINWEIS",
     lines: [
       "Das folgende Video ist Satire.",
-      "Es ist absichtlich übertrieben",
-      "und zum Schmunzeln gemacht.",
-      "Es macht sich lustig über",
-      "Wahrsager-Sendungen im Fernsehen.",
+      "Wir übertreiben bewusst,",
+      "um zum Nachdenken anzuregen.",
+      "Es richtet sich nicht gegen Menschen,",
+      "sondern gegen Wahrsagerei.",
     ],
   },
   {
