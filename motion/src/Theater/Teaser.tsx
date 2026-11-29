@@ -54,7 +54,7 @@ const SHOTS: Shot[] = [
 const PLATE_W = 1920;
 const PLATE_H = 1080;
 
-const Background: React.FC = () => {
+export const Background: React.FC = () => {
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
   const t = frame / fps;
@@ -172,7 +172,7 @@ const FootageShot: React.FC<{ clip: Clip; dur: number; portrait: boolean; first:
 /* Atmosphere                                                          */
 /* ------------------------------------------------------------------ */
 
-const Dust: React.FC = () => {
+export const Dust: React.FC = () => {
   const f = useCurrentFrame();
   const { width, height } = useVideoConfig();
   return (
@@ -235,12 +235,12 @@ const Flash: React.FC = () => {
 /* Kinetic typography                                                  */
 /* ------------------------------------------------------------------ */
 
-const EMPHASIS = new Set([
+export const EMPHASIS = new Set([
   "gerichtssaal", "geschichte", "marcelino", "marcellino", "träume", "hoffnungslosigkeit",
   "ausweg", "zerstören", "schuld", "wahrheit", "gericht", "urteil",
   "entscheidung", "augenblick", "du",
 ]);
-const norm = (w: string) => w.toLowerCase().replace(/[^a-zäöüß]/g, "");
+export const norm = (w: string) => w.toLowerCase().replace(/[^a-zäöüß]/g, "");
 
 type Card = { words: TWord[]; start: number; end: number };
 

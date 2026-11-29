@@ -4,6 +4,7 @@ import { Logo } from "./HelloWorld/Logo";
 import { Title } from "./HelloWorld/Title";
 import { TheaterEndCard } from "./Theater/EndCard";
 import { TheaterTeaser, TEASER_SECONDS } from "./Theater/Teaser";
+import { TheaterTeaser3, T3_SECONDS } from "./Theater/Teaser3";
 import { CountdownClip, COUNTDOWN_FRAMES, DEFAULT_POST_TIME } from "./Theater/Countdown";
 import { AnimatedFlyer16x9, AnimatedFlyer9x16, FLYER_FRAMES } from "./Theater/AnimatedFlyer";
 import { END_FRAMES, InterviewTikTok, Manifest, QUESTION_FRAMES } from "./Theater/Interview";
@@ -16,6 +17,8 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Folder name="Theater">
+        <Composition id="Theater-Teaser3-9x16" component={TheaterTeaser3} durationInFrames={Math.round(T3_SECONDS * 30)} fps={30} width={1080} height={1920} />
+        <Composition id="Theater-Teaser3-16x9" component={TheaterTeaser3} durationInFrames={Math.round(T3_SECONDS * 30)} fps={30} width={1920} height={1080} />
         <Composition id="Theater-Countdown-9x16" component={CountdownClip} durationInFrames={COUNTDOWN_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ postTime: DEFAULT_POST_TIME }} />
         <Composition id="Theater-Countdown-16x9" component={CountdownClip} durationInFrames={COUNTDOWN_FRAMES} fps={30} width={1920} height={1080} defaultProps={{ postTime: DEFAULT_POST_TIME }} />
         <Composition id="Theater-Teaser-9x16" component={TheaterTeaser} durationInFrames={TEASER_SECONDS * 30} fps={30} width={1080} height={1920} />
